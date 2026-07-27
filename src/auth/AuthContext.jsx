@@ -1,15 +1,6 @@
-/**
- * AuthContext manages the user's authentication state by storing a token,
- * It provides functions for the user to register, log in, and log out,
- * all of which update the token in state.
- */
-
 import { createContext, useContext, useState } from "react";
 
-// import.meta.env allows us to access environment variables,
-// which are defined in a file named .env
 const API = import.meta.env.VITE_API;
-
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
@@ -22,9 +13,7 @@ export function AuthProvider({ children }) {
       body: JSON.stringify(credentials),
     });
     const result = await response.json();
-    if (!response.ok) {
-      throw Error(result.message);
-    }
+    if (!response.ok) throw Error(result.message);
     setToken(result.token);
   };
 
@@ -35,16 +24,17 @@ export function AuthProvider({ children }) {
       body: JSON.stringify(credentials),
     });
     const result = await response.json();
-    if (!response.ok) {
-      throw Error(result.message);
-    }
+    if (!response.ok) throw Error(result.message);
     setToken(result.token);
   };
 
   const logout = () => setToken(null);
 
-  const value = { token, register, login, logout };
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ token, register, login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
